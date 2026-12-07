@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#24170e">
+<title>Amber Lines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html { background: #21170f; }
+  body { margin: 0; min-height: 100vh; color: #fff3d9; font: 400 17px/1.5 Rubik, system-ui, sans-serif;
+         background: radial-gradient(ellipse at 30% 0%, #5a3d22, #21170f 70%) no-repeat; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 40px; display: flex; gap: 48px;
+          align-items: center; justify-content: center; min-height: 100vh; }
+  .text { flex: 1 1 520px; max-width: 560px; }
+  .tag { color: #e9c995; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; }
+  h1 { font-size: 30px; line-height: 1.15; font-weight: 800; color: #ffe3b0; margin: 8px 0 12px; overflow-wrap: anywhere; }
+  .sub { font-size: 24px; line-height: 1.2; font-weight: 800; color: #ffd36a; margin: 0 0 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .chips li { background: #3a2616; border: 1px solid #805523; border-radius: 12px; padding: 6px 12px; font-size: 14px; color: #e9c995; }
+  .chips b { display: block; font-size: 20px; color: #ffe3b0; line-height: 1.2; }
+  .about { color: #f3dfbc; margin: 0 0 20px; font-size: 16px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 26px;
+         border-radius: 26px; text-decoration: none; font-weight: 700; font-size: 18px; text-align: center; }
+  .btn.green { background: linear-gradient(#5bbf3a, #3b8a22); border: 2px solid #c9f0a0; color: #fff; box-shadow: 0 4px 0 #1f4a10; }
+  .btn.amber { background: linear-gradient(#ffc24a, #e08a1c); border: 2px solid #fff0b0; color: #4a2410; box-shadow: 0 4px 0 #8a4a0c; }
+  .soft { color: #e9c995; font-size: 14px; }
+  .note { margin: 18px 0 0; }
+  .hide { display: none !important; }
+  .pending { visibility: hidden; }
+  .phone { flex: none; width: 300px; padding: 12px; border: 8px solid #17120e; border-radius: 32px;
+           background: radial-gradient(ellipse at 50% 12%, #4a3420, #21170f 72%); }
+  .phone .tag { text-align: center; margin-bottom: 8px; font-size: 11px; }
+  .plate { border: 2px solid #f2c062; border-radius: 14px; background: linear-gradient(#8a5426, #6a3c1a);
+           box-shadow: 0 3px 0 #3a1d0c; padding: 10px; margin-bottom: 8px; font-weight: 700; color: #ffd36a;
+           display: flex; justify-content: space-between; gap: 8px; }
+  .plate span:last-child { color: #ffe3b0; white-space: nowrap; }
+  .field { width: 100%; aspect-ratio: 1; border-radius: 12px; background: #c8945a; box-shadow: inset 0 0 0 5px #7a4a20; position: relative; }
+  .grid { position: absolute; inset: 7%; display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+  .grid i { border-radius: 50%; background: radial-gradient(circle, #6e4422, #9a6a3a); }
+  @media (max-width: 760px) {
+    .wrap { flex-direction: column; gap: 24px; padding: 22px 16px 32px; min-height: 0; align-items: stretch; }
+    .text { flex: none; max-width: none; }
+    h1 { font-size: 26px; }
+    .sub { font-size: 21px; }
+    .btns { flex-direction: column; align-items: stretch; }
+    .phone { width: 240px; align-self: center; padding: 10px; border-width: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="text">
+    <div class="tag" translate="no">Amber Lines</div>
+    <h1 id="title" class="pending"></h1>
+    <p class="sub pending" id="sub"></p>
+    <ul class="chips pending" id="chips"></ul>
+    <div class="btns">
+      <a class="btn green hide" id="open" href="#"></a>
+      <a class="btn amber" id="play" href="#"></a>
+      <span class="soft" id="free"></span>
+    </div>
+    <p class="about" id="about" style="margin-top:20px"></p>
+    <p class="soft note" id="hint"></p>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="tag" translate="no">Amber Lines</div>
+    <div class="plate"><span id="plateKind"></span><span id="plateLevel"></span></div>
+    <div class="field"><div class="grid" id="grid"></div></div>
+  </div>
+</div>
+<script>
+const T = {"en": {"title_generic": "You’ve been challenged in Amber Lines", "sub_generic": "Open the game and take the challenge.", "sub_expired": "This challenge has expired, but a new puzzle arrives every day.", "sub_time": "Can you be faster?", "sub_score": "Can you score higher?", "sub_moves": "Can you do it in fewer moves?", "h_clear": "{name}: solved in {time} in the daily puzzle of {date}", "h_blitz": "{name}: reached the goal in {time} in the Blitz of {date}", "h_blitz_score": "{name}: scored {score} in the Blitz of {date}", "h_record": "{name}: scored {score} in the Blitz Record of {date}", "h_word": "{name}: found the word of {date} in {moves} moves", "hinted": "Solved with a hint", "l_attempts": "Attempts", "l_time": "Time", "l_goal": "Time to goal", "l_score": "Score", "l_moves": "Moves", "l_level": "Level", "k_clear": "Clear the board", "k_blitz": "Blitz", "k_record": "Blitz record", "k_word": "Word of the day", "s": " s", "about": "Amber Lines is a ball-lines puzzle with bonuses hidden inside glass balls. Every day brings a new puzzle, the same for all players of your level. Get the game and open this link again — the challenge will be waiting.", "open": "Open in game", "play": "Get it on Google Play", "free": "free, no sign-up", "hint": "Already have the game? Tap “Open in game”. Just installed it? Open this link once more.", "ios": "The game is on Google Play for Android phones."}, "ru": {"title_generic": "Тебе бросили вызов в Amber Lines", "sub_generic": "Открой игру и прими вызов.", "sub_expired": "Этот вызов уже закончился, но каждый день в игре появляется новая задача.", "sub_time": "Сможешь быстрее?", "sub_score": "Сможешь набрать больше?", "sub_moves": "Сможешь обойтись меньшим числом ходов?", "h_clear": "{name}: решено за {time} в задаче дня {date}", "h_blitz": "{name}: цель достигнута за {time} в блице {date}", "h_blitz_score": "{name}: в блице {date} — очков: {score}", "h_record": "{name}: в блице на рекорд {date} — очков: {score}", "h_word": "{name}: слово дня {date} — ходов: {moves}", "hinted": "Решено с подсказкой", "l_attempts": "Попытки", "l_time": "Время", "l_goal": "Время до цели", "l_score": "Очки", "l_moves": "Ходы", "l_level": "Уровень", "k_clear": "Убери все шарики", "k_blitz": "Блиц", "k_record": "Блиц на рекорд", "k_word": "Слово дня", "s": " с", "about": "Amber Lines — шарики-линии с бонусами внутри стеклянных шаров. Каждый день — новая задача, одна и та же для игроков одного уровня. Скачай игру и открой эту ссылку ещё раз — вызов будет ждать.", "open": "Открыть в игре", "play": "Скачать в Google Play", "free": "бесплатно, без регистрации", "hint": "Уже есть игра? Нажми «Открыть в игре». Только поставил? Открой эту ссылку ещё раз.", "ios": "Игра есть в Google Play для телефонов на Android."}, "uk": {"title_generic": "Тебе викликали в Amber Lines", "sub_generic": "Відкрий гру та прийми виклик.", "sub_expired": "Цей виклик уже завершився, але щодня в грі з’являється нова задача.", "sub_time": "Зможеш швидше?", "sub_score": "Зможеш набрати більше?", "sub_moves": "Зможеш обійтися меншою кількістю ходів?", "h_clear": "{name}: розв’язано за {time} у задачі дня {date}", "h_blitz": "{name}: мету досягнуто за {time} у бліці {date}", "h_blitz_score": "{name}: у бліці {date} — очок: {score}", "h_record": "{name}: у бліці на рекорд {date} — очок: {score}", "h_word": "{name}: слово дня {date} — ходів: {moves}", "hinted": "Розв’язано з підказкою", "l_attempts": "Спроби", "l_time": "Час", "l_goal": "Час до мети", "l_score": "Очки", "l_moves": "Ходи", "l_level": "Рівень", "k_clear": "Прибери всі кульки", "k_blitz": "Бліц", "k_record": "Бліц на рекорд", "k_word": "Слово дня", "s": " с", "about": "Amber Lines — кульки-лінії з бонусами всередині скляних куль. Щодня нова задача, однакова для гравців одного рівня. Завантаж гру та відкрий це посилання ще раз — виклик чекатиме.", "open": "Відкрити в грі", "play": "Завантажити в Google Play", "free": "безкоштовно, без реєстрації", "hint": "Гра вже є? Натисни «Відкрити в грі». Щойно встановив? Відкрий це посилання ще раз.", "ios": "Гра є в Google Play для телефонів на Android."}, "pl": {"title_generic": "Rzucono ci wyzwanie w Amber Lines", "sub_generic": "Otwórz grę i przyjmij wyzwanie.", "sub_expired": "To wyzwanie już wygasło, ale codziennie w grze pojawia się nowe zadanie.", "sub_time": "Dasz radę szybciej?", "sub_score": "Dasz radę zdobyć więcej?", "sub_moves": "Dasz radę w mniejszej liczbie ruchów?", "h_clear": "{name}: rozwiązano w {time} w zadaniu dnia {date}", "h_blitz": "{name}: cel osiągnięty w {time} w blitzu {date}", "h_blitz_score": "{name}: w blitzu {date} — punktów: {score}", "h_record": "{name}: w blitzu na rekord {date} — punktów: {score}", "h_word": "{name}: słowo dnia {date} — ruchów: {moves}", "hinted": "Rozwiązano z podpowiedzią", "l_attempts": "Próby", "l_time": "Czas", "l_goal": "Czas do celu", "l_score": "Punkty", "l_moves": "Ruchy", "l_level": "Poziom", "k_clear": "Usuń wszystkie kulki", "k_blitz": "Blitz", "k_record": "Blitz na rekord", "k_word": "Słowo dnia", "s": " s", "about": "Amber Lines to układanka z kulkami-liniami i bonusami ukrytymi w szklanych kulach. Codziennie nowe zadanie, takie samo dla graczy tego samego poziomu. Pobierz grę i otwórz ten link jeszcze raz — wyzwanie będzie czekać.", "open": "Otwórz w grze", "play": "Pobierz z Google Play", "free": "za darmo, bez rejestracji", "hint": "Masz już grę? Kliknij „Otwórz w grze”. Dopiero co zainstalowana? Otwórz ten link jeszcze raz.", "ios": "Gra jest w Google Play na telefony z Androidem."}, "cs": {"title_generic": "Někdo tě vyzval v Amber Lines", "sub_generic": "Otevři hru a přijmi výzvu.", "sub_expired": "Tato výzva už skončila, ale každý den se ve hře objeví nová úloha.", "sub_time": "Zvládneš to rychleji?", "sub_score": "Zvládneš získat víc?", "sub_moves": "Zvládneš to na méně tahů?", "h_clear": "{name}: vyřešeno za {time} v úloze dne {date}", "h_blitz": "{name}: cíl splněn za {time} v blicu {date}", "h_blitz_score": "{name}: v blicu {date} — bodů: {score}", "h_record": "{name}: v blicu na rekord {date} — bodů: {score}", "h_word": "{name}: slovo dne {date} — tahů: {moves}", "hinted": "Vyřešeno s nápovědou", "l_attempts": "Pokusy", "l_time": "Čas", "l_goal": "Čas do cíle", "l_score": "Body", "l_moves": "Tahy", "l_level": "Úroveň", "k_clear": "Uklidit všechny kuličky", "k_blitz": "Blic", "k_record": "Blic na rekord", "k_word": "Slovo dne", "s": " s", "about": "Amber Lines je hlavolam s kuličkami-liniemi a bonusy ukrytými ve skleněných kuličkách. Každý den nová úloha, stejná pro hráče stejné úrovně. Stáhni si hru a otevři tento odkaz znovu — výzva na tebe počká.", "open": "Otevřít ve hře", "play": "Stáhnout z Google Play", "free": "zdarma, bez registrace", "hint": "Už hru máš? Klepni na „Otevřít ve hře“. Právě jsi ji nainstaloval? Otevři tento odkaz ještě jednou.", "ios": "Hra je na Google Play pro telefony s Androidem."}, "de": {"title_generic": "Du wurdest in Amber Lines herausgefordert", "sub_generic": "Öffne das Spiel und nimm die Herausforderung an.", "sub_expired": "Diese Herausforderung ist abgelaufen, aber jeden Tag gibt es eine neue Aufgabe.", "sub_time": "Schaffst du es schneller?", "sub_score": "Schaffst du mehr Punkte?", "sub_moves": "Schaffst du es mit weniger Zügen?", "h_clear": "{name}: in {time} gelöst – Tagesaufgabe vom {date}", "h_blitz": "{name}: Ziel in {time} erreicht – Blitz vom {date}", "h_blitz_score": "{name}: {score} Punkte im Blitz vom {date}", "h_record": "{name}: {score} Punkte im Rekord-Blitz vom {date}", "h_word": "{name}: Wort des Tages vom {date} in {moves} Zügen gefunden", "hinted": "Mit Hinweis gelöst", "l_attempts": "Versuche", "l_time": "Zeit", "l_goal": "Zeit bis zum Ziel", "l_score": "Punkte", "l_moves": "Züge", "l_level": "Stufe", "k_clear": "Alle Kugeln entfernen", "k_blitz": "Blitz", "k_record": "Rekord-Blitz", "k_word": "Wort des Tages", "s": " s", "about": "Amber Lines ist ein Kugel-Linien-Rätsel mit Boni in gläsernen Kugeln. Jeden Tag gibt es eine neue Aufgabe, für alle Spieler deiner Stufe dieselbe. Hol dir das Spiel und öffne diesen Link noch einmal – die Herausforderung wartet.", "open": "Im Spiel öffnen", "play": "Bei Google Play laden", "free": "kostenlos, ohne Anmeldung", "hint": "Schon installiert? Tippe auf „Im Spiel öffnen“. Gerade erst installiert? Öffne diesen Link noch einmal.", "ios": "Das Spiel gibt es bei Google Play für Android-Handys."}, "fr": {"title_generic": "Tu as été défié sur Amber Lines", "sub_generic": "Ouvre le jeu et relève le défi.", "sub_expired": "Ce défi est terminé, mais un nouveau puzzle arrive chaque jour.", "sub_time": "Tu peux faire plus vite ?", "sub_score": "Tu peux faire plus de points ?", "sub_moves": "Tu peux le faire en moins de coups ?", "h_clear": "{name} : résolu en {time} dans le puzzle du jour, {date}", "h_blitz": "{name} : objectif atteint en {time} au Blitz du {date}", "h_blitz_score": "{name} : {score} points au Blitz du {date}", "h_record": "{name} : {score} points au Blitz record du {date}", "h_word": "{name} : mot du jour du {date} trouvé en {moves} coups", "hinted": "Résolu avec un indice", "l_attempts": "Essais", "l_time": "Temps", "l_goal": "Temps jusqu’à l’objectif", "l_score": "Points", "l_moves": "Coups", "l_level": "Niveau", "k_clear": "Vider le plateau", "k_blitz": "Blitz", "k_record": "Blitz record", "k_word": "Mot du jour", "s": " s", "about": "Amber Lines est un puzzle de billes à aligner, avec des bonus cachés dans des billes de verre. Chaque jour, un nouveau puzzle, le même pour tous les joueurs de ton niveau. Installe le jeu et rouvre ce lien : le défi t’attendra.", "open": "Ouvrir dans le jeu", "play": "Télécharger sur Google Play", "free": "gratuit, sans inscription", "hint": "Tu as déjà le jeu ? Appuie sur « Ouvrir dans le jeu ». Tu viens de l’installer ? Rouvre ce lien.", "ios": "Le jeu est sur Google Play pour les téléphones Android."}, "es": {"title_generic": "Te han retado en Amber Lines", "sub_generic": "Abre el juego y acepta el reto.", "sub_expired": "Este reto ha caducado, pero cada día llega un puzle nuevo.", "sub_time": "¿Puedes hacerlo más rápido?", "sub_score": "¿Puedes sumar más puntos?", "sub_moves": "¿Puedes hacerlo en menos movimientos?", "h_clear": "{name}: resuelto en {time} en el puzle del día, {date}", "h_blitz": "{name}: objetivo logrado en {time} en el Blitz del {date}", "h_blitz_score": "{name}: {score} puntos en el Blitz del {date}", "h_record": "{name}: {score} puntos en el Blitz récord del {date}", "h_word": "{name}: encontró la palabra del {date} en {moves} movimientos", "hinted": "Resuelto con pista", "l_attempts": "Intentos", "l_time": "Tiempo", "l_goal": "Tiempo hasta el objetivo", "l_score": "Puntos", "l_moves": "Movimientos", "l_level": "Nivel", "k_clear": "Despeja el tablero", "k_blitz": "Blitz", "k_record": "Blitz récord", "k_word": "Palabra del día", "s": " s", "about": "Amber Lines es un puzle de bolas en línea con bonus escondidos dentro de bolas de cristal. Cada día hay un puzle nuevo, el mismo para todos los jugadores de tu nivel. Descarga el juego y vuelve a abrir este enlace: el reto te estará esperando.", "open": "Abrir en el juego", "play": "Descargar en Google Play", "free": "gratis, sin registro", "hint": "¿Ya tienes el juego? Toca «Abrir en el juego». ¿Lo acabas de instalar? Vuelve a abrir este enlace.", "ios": "El juego está en Google Play para móviles Android."}, "pt": {"title_generic": "Você foi desafiado no Amber Lines", "sub_generic": "Abra o jogo e aceite o desafio.", "sub_expired": "Este desafio expirou, mas todo dia chega um quebra-cabeça novo.", "sub_time": "Consegue fazer mais rápido?", "sub_score": "Consegue fazer mais pontos?", "sub_moves": "Consegue com menos jogadas?", "h_clear": "{name}: resolvido em {time} no desafio do dia {date}", "h_blitz": "{name}: meta atingida em {time} no Blitz de {date}", "h_blitz_score": "{name}: {score} pontos no Blitz de {date}", "h_record": "{name}: {score} pontos no Blitz recorde de {date}", "h_word": "{name}: palavra do dia {date} encontrada em {moves} jogadas", "hinted": "Resolvido com dica", "l_attempts": "Tentativas", "l_time": "Tempo", "l_goal": "Tempo até a meta", "l_score": "Pontos", "l_moves": "Jogadas", "l_level": "Nível", "k_clear": "Limpe o tabuleiro", "k_blitz": "Blitz", "k_record": "Blitz recorde", "k_word": "Palavra do dia", "s": " s", "about": "Amber Lines é um quebra-cabeça de bolinhas em linha, com bônus escondidos dentro de bolas de vidro. Todo dia tem um desafio novo, igual para todos os jogadores do seu nível. Baixe o jogo e abra este link de novo — o desafio vai estar esperando.", "open": "Abrir no jogo", "play": "Baixar no Google Play", "free": "grátis, sem cadastro", "hint": "Já tem o jogo? Toque em “Abrir no jogo”. Acabou de instalar? Abra este link mais uma vez.", "ios": "O jogo está no Google Play para celulares Android."}, "tr": {"title_generic": "Amber Lines’ta sana meydan okundu", "sub_generic": "Oyunu aç ve meydan okumayı kabul et.", "sub_expired": "Bu meydan okumanın süresi doldu, ama her gün yeni bir bulmaca geliyor.", "sub_time": "Daha hızlı yapabilir misin?", "sub_score": "Daha fazla puan alabilir misin?", "sub_moves": "Daha az hamlede yapabilir misin?", "h_clear": "{name}: {date} günün bulmacasını {time} sürede çözdü", "h_blitz": "{name}: {date} Blitz’inde hedefe {time} sürede ulaştı", "h_blitz_score": "{name}: {date} Blitz’inde {score} puan", "h_record": "{name}: {date} Rekor Blitz’inde {score} puan", "h_word": "{name}: {date} günün kelimesini {moves} hamlede buldu", "hinted": "İpucuyla çözüldü", "l_attempts": "Deneme", "l_time": "Süre", "l_goal": "Hedefe kadar süre", "l_score": "Puan", "l_moves": "Hamle", "l_level": "Seviye", "k_clear": "Tahtayı temizle", "k_blitz": "Blitz", "k_record": "Rekor Blitz", "k_word": "Günün kelimesi", "s": " sn", "about": "Amber Lines, cam toplar içinde bonuslar saklayan bir top dizme bulmacası. Her gün yeni bir bulmaca gelir, aynı seviyedeki herkes için aynıdır. Oyunu indir ve bu bağlantıyı bir kez daha aç — meydan okuma seni bekliyor olacak.", "open": "Oyunda aç", "play": "Google Play’den indir", "free": "ücretsiz, kayıt yok", "hint": "Oyun zaten sende mi? “Oyunda aç”a dokun. Yeni mi yükledin? Bu bağlantıyı bir kez daha aç.", "ios": "Oyun, Android telefonlar için Google Play’de."}, "ja": {"title_generic": "Amber Linesで挑戦状が届きました", "sub_generic": "ゲームを開いて挑戦を受けましょう。", "sub_expired": "この挑戦は期限切れですが、毎日新しいパズルが届きます。", "sub_time": "もっと速くできる？", "sub_score": "もっと高得点を出せる？", "sub_moves": "もっと少ない手数でできる？", "h_clear": "{name}：{date}の今日のパズルを{time}でクリア", "h_blitz": "{name}：{date}のブリッツで{time}で目標達成", "h_blitz_score": "{name}：{date}のブリッツで{score}点", "h_record": "{name}：{date}のハイスコアブリッツで{score}点", "h_word": "{name}：{date}の今日の言葉を{moves}手で発見", "hinted": "ヒントを使ってクリア", "l_attempts": "挑戦回数", "l_time": "タイム", "l_goal": "目標までのタイム", "l_score": "スコア", "l_moves": "手数", "l_level": "レベル", "k_clear": "全部のボールを消す", "k_blitz": "ブリッツ", "k_record": "ハイスコアブリッツ", "k_word": "今日の言葉", "s": "秒", "about": "Amber Linesは、ガラス玉の中にボーナスが隠れたボール並べパズルです。毎日新しいパズルが届き、同じレベルのプレイヤーは同じ問題に挑戦します。ゲームを入手して、このリンクをもう一度開いてください。挑戦が待っています。", "open": "ゲームで開く", "play": "Google Playで入手", "free": "無料・登録不要", "hint": "すでにゲームがありますか？「ゲームで開く」をタップ。入れたばかりなら、このリンクをもう一度開いてください。", "ios": "ゲームはAndroid向けにGoogle Playで配信中です。"}, "ko": {"title_generic": "Amber Lines에서 도전장이 왔어요", "sub_generic": "게임을 열어 도전을 받아 보세요.", "sub_expired": "이 도전은 기간이 끝났지만, 매일 새 퍼즐이 올라와요.", "sub_time": "더 빨리 할 수 있어?", "sub_score": "더 높은 점수를 낼 수 있어?", "sub_moves": "더 적은 수로 할 수 있어?", "h_clear": "{name}: {date} 오늘의 퍼즐을 {time} 만에 풀었어요", "h_blitz": "{name}: {date} 블리츠에서 {time} 만에 목표 달성", "h_blitz_score": "{name}: {date} 블리츠에서 {score}점", "h_record": "{name}: {date} 기록 도전 블리츠에서 {score}점", "h_word": "{name}: {date} 오늘의 단어를 {moves}수 만에 찾았어요", "hinted": "힌트를 쓰고 풀었어요", "l_attempts": "도전 횟수", "l_time": "시간", "l_goal": "목표까지 걸린 시간", "l_score": "점수", "l_moves": "이동 수", "l_level": "레벨", "k_clear": "모든 구슬 없애기", "k_blitz": "블리츠", "k_record": "기록 도전 블리츠", "k_word": "오늘의 단어", "s": "초", "about": "Amber Lines는 유리구슬 속에 보너스가 숨어 있는 구슬 줄 맞추기 퍼즐이에요. 매일 새 퍼즐이 나오고, 같은 레벨의 플레이어는 모두 같은 문제를 풀어요. 게임을 설치하고 이 링크를 다시 열어 보세요. 도전이 기다리고 있을 거예요.", "open": "게임에서 열기", "play": "Google Play에서 받기", "free": "무료, 가입 필요 없음", "hint": "이미 게임이 있나요? “게임에서 열기”를 눌러 보세요. 방금 설치했다면 이 링크를 한 번 더 열어 주세요.", "ios": "게임은 Android 휴대폰용으로 Google Play에 있어요."}, "zh": {"title_generic": "有人在 Amber Lines 中向你发起了挑战", "sub_generic": "打开游戏，接受挑战吧。", "sub_expired": "这个挑战已经过期，不过每天都会有新的谜题。", "sub_time": "你能更快吗？", "sub_score": "你能拿到更高分吗？", "sub_moves": "你能用更少的步数吗？", "h_clear": "{name}：用时 {time} 完成了 {date} 的每日谜题", "h_blitz": "{name}：在 {date} 的闪电赛中用 {time} 达成目标", "h_blitz_score": "{name}：在 {date} 的闪电赛中得了 {score} 分", "h_record": "{name}：在 {date} 的冲分闪电赛中得了 {score} 分", "h_word": "{name}：用 {moves} 步找到了 {date} 的每日单词", "hinted": "使用了提示", "l_attempts": "尝试次数", "l_time": "用时", "l_goal": "达成目标用时", "l_score": "得分", "l_moves": "步数", "l_level": "等级", "k_clear": "消除所有彩球", "k_blitz": "闪电赛", "k_record": "冲分闪电赛", "k_word": "每日单词", "s": "秒", "about": "Amber Lines 是一款彩球连线消除谜题，奖励藏在玻璃球里。每天都有新谜题，同等级的玩家题目相同。下载游戏后，再打开一次这个链接，挑战就在等你。", "open": "在游戏中打开", "play": "在 Google Play 下载", "free": "免费，无需注册", "hint": "已经装了游戏？点“在游戏中打开”。刚刚安装好？请再打开一次这个链接。", "ios": "游戏已在 Google Play 上架，适用于 Android 手机。"}};
+const PACKAGE = 'com.bobr.amberlines';
+const API = 'https://lines-api.bobrstudio.dev';
+
+function pickLang() {
+  for (const l of navigator.languages || [navigator.language || 'en']) {
+    const low = String(l).toLowerCase();
+    if (low.startsWith('zh')) return 'zh';
+    const base = low.split('-')[0];
+    if (T[base]) return base;
+  }
+  return 'en';
+}
+const lang = pickLang();
+const t = T[lang];
+document.documentElement.lang = lang;
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(location.search);
+const demo = params.get('demo') === '1';
+const code = (params.get('c') || '').trim().toUpperCase();
+const validCode = /^[A-Z0-9]{4,16}$/.test(code);
+
+const play = 'https://play.google.com/store/apps/details?id=' + PACKAGE;
+const isAndroid = /android/i.test(navigator.userAgent) || params.get('android') === '1';
+$('play').href = play; $('play').textContent = t.play;
+$('free').textContent = t.free;
+$('about').textContent = t.about;
+if (isAndroid) {
+  $('open').classList.remove('hide');
+  $('open').textContent = t.open;
+  $('open').href = 'intent://c/' + (validCode ? code : '') + '#Intent;scheme=amberlines;package=' + PACKAGE +
+    ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  $('hint').textContent = t.hint;
+} else {
+  $('hint').textContent = t.ios;
+}
+
+// Поле игры 9×9 для заставки: просто янтарная картинка.
+const lit = {10: '#ff7a3a', 11: '#ffd05a', 12: '#7fd06a', 13: '#ff7a3a', 14: '#ffd05a', 22: '#7fd06a',
+  30: '#ff7a3a', 38: '#ffd05a', 46: '#7fd06a', 47: '#ff7a3a', 48: '#ffd05a', 49: '#7fd06a', 50: '#ff7a3a'};
+for (let i = 0; i < 81; i++) {
+  const c = document.createElement('i');
+  if (lit[i]) c.style.background = lit[i];
+  $('grid').appendChild(c);
+}
+
+function fmtTime(ms) {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  if (sec < 60) return sec + t.s;
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+function fmtDate(day) {
+  try {
+    return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(day * 86400000));
+  } catch (e) { return new Date(day * 86400000).toISOString().slice(0, 10); }
+}
+function fill(tpl, vals) {
+  return tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vals ? vals[k] : ''));
+}
+
+function reveal() {
+  for (const id of ['title', 'sub', 'chips']) $(id).classList.remove('pending');
+}
+function showGeneric(expired) {
+  $('title').textContent = t.title_generic;
+  $('sub').textContent = expired ? t.sub_expired : t.sub_generic;
+  $('chips').replaceChildren();
+  $('chips').classList.add('hide');
+  $('plateKind').textContent = 'Amber Lines';
+  $('plateLevel').textContent = '';
+  reveal();
+}
+
+function chip(label, value) {
+  const li = document.createElement('li');
+  const b = document.createElement('b');
+  b.textContent = value;
+  li.append(label, b);
+  return li;
+}
+
+function showChallenge(d) {
+  const name = d && d.challenger && typeof d.challenger.name === 'string' ? d.challenger.name.trim() : '';
+  const b = d && d.board, m = d && d.target && d.target.metrics;
+  if (d && d.status === 'expired') return showGeneric(true);
+  if (!name || !b || !m) return showGeneric(false);
+  const vals = { name, date: fmtDate(b.day) };
+  const chips = [];
+  let head, sub = t.sub_time, kind;
+  const timeMs = Number(m.timeMs) || 0;
+  if (b.kind === 'clear' || b.kind === 'clearTimed') {
+    kind = t.k_clear;
+    if (!timeMs) return showGeneric(false);
+    vals.time = fmtTime(timeMs); head = t.h_clear;
+    if (m.attempts != null) chips.push([t.l_attempts, m.attempts]);
+    chips.push([t.l_time, vals.time]);
+  } else if (b.kind === 'blitzScore' || b.kind === 'blitzLines') {
+    kind = t.k_blitz;
+    if (timeMs) {
+      vals.time = fmtTime(timeMs); head = t.h_blitz;
+      chips.push([t.l_goal, vals.time]);
+      if (m.score != null) chips.push([t.l_score, m.score]);
+    } else if (m.score != null) {
+      vals.score = m.score; head = t.h_blitz_score; sub = t.sub_score;
+      chips.push([t.l_score, m.score]);
+    } else return showGeneric(false);
+  } else if (b.kind === 'blitzRecord') {
+    kind = t.k_record;
+    if (m.score == null) return showGeneric(false);
+    vals.score = m.score; head = t.h_record; sub = t.sub_score;
+    chips.push([t.l_score, m.score]);
+    if (m.moves != null) chips.push([t.l_moves, m.moves]);
+  } else if (b.kind === 'word') {
+    kind = t.k_word;
+    if (m.moves == null) return showGeneric(false);
+    vals.moves = m.moves; head = t.h_word; sub = t.sub_moves;
+    chips.push([t.l_moves, m.moves]);
+  } else return showGeneric(false);
+  if (b.level != null) chips.push([t.l_level, b.level]);
+  if (d.target.hinted) chips.push([t.hinted, '💡']);
+  $('title').textContent = fill(head, vals);
+  $('sub').textContent = sub;
+  const ul = $('chips');
+  ul.replaceChildren(...chips.map(c => chip(c[0], String(c[1]))));
+  ul.classList.toggle('hide', !chips.length);
+  $('plateKind').textContent = kind;
+  $('plateLevel').textContent = b.level != null ? t.l_level + ' ' + b.level : '';
+  reveal();
+}
+
+function demoData() {
+  const k = params.get('k') || 'clear';
+  const day = Math.floor(Date.UTC(2026, 11, 7) / 86400000);
+  const base = { challenger: { name: params.get('name') || 'Sergey' }, status: 'open',
+    board: { day, kind: 'clear', level: 3 }, target: { metrics: {}, hinted: params.get('hint') === '1' } };
+  if (k === 'clear') base.target.metrics = { attempts: 2, timeMs: 38000, moves: 21 };
+  if (k === 'blitz') { base.board.kind = 'blitzScore'; base.target.metrics = { timeMs: 83000, score: 112, moves: 40 }; }
+  if (k === 'blitzScore') { base.board.kind = 'blitzScore'; base.target.metrics = { timeMs: 0, score: 112, moves: 40 }; }
+  if (k === 'record') { base.board.kind = 'blitzRecord'; base.target.metrics = { score: 1840, moves: 71, longestLine: 7 }; }
+  if (k === 'word') { base.board.kind = 'word'; base.board.lang = lang; base.target.metrics = { moves: 15, extraLetters: 2 }; }
+  if (params.get('state') === 'expired') base.status = 'expired';
+  return base;
+}
+
+(async function () {
+  if (demo) {
+    if (params.get('state') === 'error') return showGeneric(false);
+    return showChallenge(demoData());
+  }
+  if (!validCode) return showGeneric(false);
+  const timer = setTimeout(() => showGeneric(false), 6000); // сервер молчит — общий текст
+  try {
+    const resp = await fetch(API + '/v1/challenges/' + encodeURIComponent(code), { headers: { accept: 'application/json' } });
+    if (!resp.ok) throw new Error('http ' + resp.status);
+    const d = await resp.json();
+    clearTimeout(timer);
+    showChallenge(d);
+  } catch (e) {
+    clearTimeout(timer);
+    showGeneric(false);
+  }
+})();
+</script>
+</body>
+</html>
